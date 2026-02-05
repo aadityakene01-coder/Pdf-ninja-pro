@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Master Pro</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{--p:#6366f1;--bg:#f8fafc;--s:#fff;--t:#1e293b;--ts:#64748b;--b:#e2e8f0}
+        [data-theme="dark"]{--bg:#0f172a;--s:#1e293b;--t:#f1f5f9;--ts:#94a3b8;--b:#334155}
+        body{font-family:system-ui;background:var(--bg);color:var(--t)}
+        .h{background:var(--s);padding:1rem;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100}
+        .l{font-size:1.5rem;font-weight:bold;color:var(--p)}
+        .ha{display:flex;gap:0.5rem}
+        .ib{width:40px;height:40px;border-radius:50%;border:none;background:var(--s);cursor:pointer}
+        .c{max-width:1200px;margin:0 auto;padding:1rem}
+        .u{background:var(--s);border:3px dashed var(--b);border-radius:16px;padding:3rem;text-align:center;cursor:pointer}
+        .u i{font-size:3rem;color:var(--p);margin-bottom:1rem}
+        .fi{display:none}
+        .tb,.fb,.sb,.pc,.bl{display:none;background:var(--s);border-radius:12px;padding:1rem;margin-bottom:1rem}
+        .tb.a{display:flex;flex-wrap:wrap;gap:0.5rem}
+        .fb.a,.sb.a,.pc.a,.bl.a{display:block}
+        .btn{padding:0.5rem 1rem;border:none;border-radius:8px;background:var(--bg);cursor:pointer}
+        .btn.p{background:var(--p);color:#fff}
+        .btn.d{background:#ef4444;color:#fff}
+        .fin{width:100%;padding:0.75rem;border:2px solid var(--b);border-radius:8px;margin-top:0.5rem}
+        .sb{display:flex;justify-content:space-around}
+        .st{text-align:center}
+        .stv{font-size:1.5rem;font-weight:bold;color:var(--p)}
+        .stl{font-size:0.75rem;color:var(--ts)}
+        .pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:1rem;margin-top:1rem}
+        .card{background:var(--bg);border-radius:8px;overflow:hidden;cursor:pointer;border:3px solid transparent;position:relative}
+        .card.s{border-color:var(--p)}
+        .card img{width:100%;aspect-ratio:1/1.4;object-fit:cover}
+        .n{position:absolute;top:0.5rem;left:0.5rem;background:rgba(0,0,0,0.8);color:#fff;padding:0.25rem 0.5rem;border-radius:4px;font-size:0.75rem}
+        .ac{position:absolute;top:0.5rem;right:0.5rem;display:none}
+        .card:hover .ac{display:block}
+        .acb{width:28px;height:28px;border:none;border-radius:4px;background:rgba(0,0,0,0.7);color:#fff;cursor:pointer}
+        .ci{padding:0.5rem;font-size:0.875rem;color:var(--ts);display:flex;justify-content:space-between}
+        .bi{display:flex;align-items:center;gap:1rem;padding:0.5rem;border-bottom:1px solid var(--b)}
+        .br{color:#ef4444;cursor:pointer}
+        .lo{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.9);z-index:1000;flex-direction:column;align-items:center;justify-content:center;color:#fff}
+        .lo.a{display:flex}
+        .sp{width:50px;height:50px;border:4px solid rgba(255,255,255,0.3);border-top-color:var(--p);border-radius:50%;animation:s 1s linear infinite}
+        @keyframes s{to{transform:rotate(360deg)}}
+        .tc{position:fixed;bottom:1rem;right:1rem;z-index:2000}
+        .toast{background:var(--s);padding:1rem;border-radius:8px;margin-top:0.5rem;animation:t 0.3s ease;border-left:4px solid var(--p)}
+        @keyframes t{from{transform:translateX(100%)}to{transform:translateX(0)}}
+        .md{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);z-index:1000;align-items:center;justify-content:center;padding:1rem}
+        .md.a{display:flex}
+        .mc{background:var(--s);border-radius:12px;max-width:400px;width:100%;padding:1.5rem}
+        @media(max-width:600px){.pg{grid-template-columns:repeat(2,1fr)}}
+    </style>
+</head>
+<body>
+    <header class="h">
+        <div class="l"><i class="fas fa-cut"></i> PDF Master Pro</div>
+        <div class="ha">
+            <button class="ib" onclick="tb()"><i class="fas fa-copy"></i></button>
+            <button class="ib" onclick="sm()"><i class="fas fa-cog"></i></button>
+            <button class="ib" onclick="tt()"><i class="fas fa-moon" id="ti"></i></button>
+        </div>
+    </header>
+    
+    <div class="c">
+        <div class="u" id="uz" onclick="document.getElementById('fi').click()">
+            <i class="fas fa-cloud-upload-alt"></i>
+            <h2>PDF इथे टाका</h2>
+            <p>Click किंवा Drag & Drop करा</p>
+            <input type="file" id="fi" class="fi" accept=".pdf" multiple onchange="hf(event)">
+        </div>
+        
+        <div class="bl" id="bl">
+            <h3><i class="fas fa-layer-group"></i> Batch Files</h3>
+            <div id="bi"></div>
+        </div>
+        
+        <div class="fb" id="fb">
+            <label>नवीन PDF चं नाव:</label>
+            <input type="text" class="fin" id="fn" placeholder="उदा: my_document.pdf">
+            <div style="margin-top:0.5rem">
+                <button class="btn" onclick="sn()">Smart Name</button>
+                <button class="btn" onclick="at()">Add Date</button>
+            </div>
+        </div>
+        
+        <div class="sb" id="sb">
+            <div class="st"><div class="stv" id="tp">0</div><div class="stl">Pages</div></div>
+            <div class="st"><div class="stv" id="sp">0</div><div class="stl">Selected</div></div>
+            <div class="st"><div class="stv" id="fs">0</div><div class="stl">Size MB</div></div>
+        </div>
+        
+        <div class="tb" id="tb">
+            <button class="btn" onclick="sa()">Select All</button>
+            <button class="btn" onclick="cs()">Clear</button>
+            <button class="btn" onclick="rs()">Rotate</button>
+            <button class="btn" onclick="ds()">Delete</button>
+            <button class="btn p" onclick="ep()">Extract</button>
+            <button class="btn p" onclick="ma()">Merge All</button>
+            <button class="btn d" onclick="ra()">Reset</button>
+        </div>
+        
+        <div class="pc" id="pc">
+            <h3><i class="fas fa-th-large"></i> Pages (Click to select, Drag to reorder)</h3>
+            <div class="pg" id="pg"></div>
+        </div>
+    </div>
+    
+    <div class="md" id="sm">
+        <div class="mc">
+            <h3>Settings</h3>
+            <p>Dark Mode: <button class="btn" onclick="tt();cm()">Toggle</button></p>
+            <button class="btn" onclick="cm()" style="margin-top:1rem">Close</button>
+        </div>
+    </div>
+    
+    <div class="lo" id="lo">
+        <div class="sp"></div>
+        <p>Processing...</p>
+    </div>
+    
+    <div class="tc" id="tc"></div>
+
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        let pd=[],ap=[],ss=new Set(),bm=false,th='light',si=null;
+        
+        function tt(){
+            const t=['light','dark'];
+            const i=t.indexOf(th);
+            th=t[(i+1)%t.length];
+            document.documentElement.setAttribute('data-theme',th==='dark'?'dark':'');
+            document.getElementById('ti').className=th==='light'?'fas fa-moon':'fas fa-sun';
+            toast('Theme: '+th);
+        }
+        
+        function hf(e){
+            const f=Array.from(e.target.files);
+            if(f.length>1){bm=true;document.getElementById('bl').classList.add('a')}
+            f.forEach((file,i)=>lp(file,i));
+        }
+        
+        async function lp(file,i){
+            sl('Loading '+file.name);
+            try{
+                const ab=await file.arrayBuffer();
+                const doc=await PDFLib.PDFDocument.load(ab);
+                const js=await pdfjsLib.getDocument({data:ab}).promise;
+                const pi={name:file.name,size:(file.size/1024/1024).toFixed(2),document:doc,jsDocument:js,pages:[],id:Date.now()+i};
+                
+                for(let p=1;p<=js.numPages;p++){
+                    const page=await js.getPage(p);
+                    const vp=page.getViewport({scale:0.2});
+                    const cvs=document.createElement('canvas');
+                    cvs.width=vp.width;
+                    cvs.height=vp.height;
+                    await page.render({canvasContext:cvs.getContext('2d'),viewport:vp}).promise;
+                    
+                    const pdata={id:pi.id+'_'+p,pdfId:pi.id,pdfName:file.name,pageNumber:p,thumbnail:cvs.toDataURL(),rotation:0};
+                    pi.pages.push(pdata);
+                    ap.push(pdata);
+                }
+                
+                pd.push(pi);
+                if(bm)addBatchItem(pi);
+                hl();
+                up();
+                toast(file.name+' loaded!');
+            }catch(err){
+                hl();
+                toast('Error: '+err.message,'error');
+            }
+        }
+        
+        function addBatchItem(pi){
+            const d=document.createElement('div');
+            d.className='bi';
+            d.innerHTML='<i class="fas fa-file-pdf"></i><div style="flex:1"><div>'+pi.name+'</div><small>'+pi.pages.length+' pages</small></div><span class="br" onclick="rp('+pi.id+')"><i class="fas fa-times"></i></span>';
+            document.getElementById('bi').appendChild(d);
+        }
+        
+        function up(){
+            const h=ap.length>0;
+            document.getElementById('uz').style.display=h?'none':'block';
+            document.getElementById('fb').classList.toggle('a',h);
+            document.getElementById('sb').classList.toggle('a',h);
+            document.getElementById('tb').classList.toggle('a',h);
+            document.getElementById('pc').classList.toggle('a',h);
+            
+            document.getElementById('tp').textContent=ap.length;
+            document.getElementById('sp').textContent=ss.size;
+            document.getElementById('fs').textContent=pd.reduce((a,p)=>a+parseFloat(p.size),0).toFixed(1);
+            
+            rpg();
+            if(pd.length>0&&!document.getElementById('fn').value){
+                document.getElementById('fn').value='merged_'+Date.now()+'.pdf';
+            }
+        }
+        
+        function rpg(){
+            const g=document.getElementById('pg');
+            g.innerHTML='';
+            ap.forEach((p,i)=>{
+                const c=document.createElement('div');
+                c.className='card '+(ss.has(p.id)?'s':'');
+                c.innerHTML='<span class="n">'+p.pageNumber+'</span><div class="ac"><button class="acb" onclick="event.stopPropagation();del(\''+p.id+'\')"><i class="fas fa-trash"></i></button></div><img src="'+p.thumbnail+'" style="transform:rotate('+p.rotation+'deg)"><div class="ci"><span>'+p.pdfName+'</span><span>#'+(i+1)+'</span></div>';
+                c.onclick=()=>ts(p.id);
+                g.appendChild(c);
+            });
+            
+            if(si)si.destroy();
+            si=new Sortable(g,{animation:150,onEnd:e=>{const x=ap.splice(e.oldIndex,1)[0];ap.splice(e.newIndex,0,x);toast('Reordered!')}});
+        }
+        
+        function ts(id){
+            ss.has(id)?ss.delete(id):ss.add(id);
+            document.getElementById('sp').textContent=ss.size;
+            rpg();
+        }
+        
+        function sa(){ap.forEach(p=>ss.add(p.id));document.getElementById('sp').textContent=ss.size;rpg();toast('All selected')}
+        function cs(){ss.clear();document.getElementById('sp').textContent=0;rpg()}
+        
+        function rs(){
+            if(ss.size===0){toast('Select pages first!','error');return}
+            ss.forEach(id=>{const p=ap.find(x=>x.id===id);if(p)p.rotation=(p.rotation+90)%360});
+            rpg();
+            toast('Rotated '+ss.size+' pages');
+        }
+        
+        function ds(){
+            if(ss.size===0){toast('Select pages first!','error');return}
+            ap=ap.filter(p=>!ss.has(p.id));
+            ss.clear();
+            up();
+            toast('Deleted!');
+        }
+        
+        function del(id){
+            ap=ap.filter(p=>p.id!==id);
+            ss.delete(id);
+            up();
+        }
+        
+        function rp(id){
+            pd=pd.filter(p=>p.id!==id);
+            ap=ap.filter(p=>p.pdfId!==id);
+            document.getElementById('bi').innerHTML='';
+            pd.forEach(p=>addBatchItem(p));
+            if(pd.length===0){document.getElementById('bl').classList.remove('a');bm=false}
+            up();
+        }
+        
+        async function ep(){
+            if(ss.size===0){toast('Select pages to extract!','error');return}
+            const fn=document.getElementById('fn').value||'extracted.pdf';
+            await gp(Array.from(ss),fn);
+        }
+        
+        async function ma(){
+            if(ap.length===0){toast('No pages!','error');return}
+            const fn=document.getElementById('fn').value||'merged.pdf';
+            await gp(ap.map(p=>p.id),fn);
+        }
+        
+        async function gp(ids,fn){
+            sl('Creating PDF...');
+            try{
+                const np=await PDFLib.PDFDocument.create();
+                for(const id of ids){
+                    const p=ap.find(x=>x.id===id);
+                    const s=pd.find(d=>d.id===p.pdfId);
+                    if(!p||!s)continue;
+                    const[cp]=await np.copyPages(s.document,[p.pageNumber-1]);
+                    if(p.rotation)cp.setRotation(PDFLib.degrees(p.rotation));
+                    np.addPage(cp);
+                }
+                
+                const pb=await np.save();
+                const blob=new Blob([pb],{type:'application/pdf'});
+                const url=URL.createObjectURL(blob);
+                const a=document.createElement('a');
+                a.href=url;
+                a.download=fn.endsWith('.pdf')?fn:fn+'.pdf';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                hl();
+                toast(fn+' downloaded! 🎉');
+            }catch(e){
+                hl();
+                toast('Error: '+e.message,'error');
+            }
+        }
+        
+        function sn(){
+            const k=['Report','Document','Analysis','Notes','File'];
+            const r=k[Math.floor(Math.random()*k.length)];
+            const d=new Date().toISOString().split('T')[0];
+            document.getElementById('fn').value=r+'_'+d+'.pdf';
+            toast('Suggested: '+r+'_'+d+'.pdf');
+        }
+        
+        function at(){
+            const i=document.getElementById('fn');
+            const c=i.value.replace('.pdf','');
+            i.value=c+'_'+Date.now()+'.pdf';
+        }
+        
+        function tb(){
+            bm=!bm;
+            document.getElementById('bl').classList.toggle('a',bm);
+            toast(bm?'Batch mode ON':'Batch mode OFF');
+        }
+        
+        function ra(){
+            if(!confirm('सर्व काही clear होईल?'))return;
+            pd=[];ap=[];ss.clear();
+            document.getElementById('bl').classList.remove('a');
+            document.getElementById('bi').innerHTML='';
+            document.getElementById('fn').value='';
+            document.getElementById('uz').style.display='block';
+            up();
+            toast('Reset complete!');
+        }
+        
+        function sl(t){document.getElementById('lo').classList.add('a')}
+        function hl(){document.getElementById('lo').classList.remove('a')}
+        
+        function toast(m,t='success'){
+            const c=document.getElementById('tc');
+            const d=document.createElement('div');
+            d.className='toast';
+            d.style.borderLeftColor=t==='error'?'#ef4444':'var(--p)';
+            d.textContent=m;
+            c.appendChild(d);
+            setTimeout(()=>d.remove(),3000);
+        }
+        
+        function sm(){document.getElementById('sm').classList.add('a')}
+        function cm(){document.getElementById('sm').classList.remove('a')}
+        
+        // Drag & Drop
+        const uz=document.getElementById('uz');
+        uz.addEventListener('dragover',e=>{e.preventDefault();uz.style.borderColor='var(--p)'});
+        uz.addEventListener('dragleave',e=>{uz.style.borderColor='var(--b)'});
+        uz.addEventListener('drop',e=>{
+            e.preventDefault();
+            uz.style.borderColor='var(--b)';
+            const f=Array.from(e.dataTransfer.files).filter(x=>x.type==='application/pdf');
+            if(f.length){if(f.length>1){bm=true;document.getElementById('bl').classList.add('a')}f.forEach((file,i)=>lp(file,i))}
+        });
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown',e=>{
+            if(e.ctrlKey&&e.key==='a'){e.preventDefault();sa()}
+            if(e.ctrlKey&&e.key==='s'){e.preventDefault();ma()}
+            if(e.key==='Delete')ds();
+        });
+        
+        window.onload=()=>toast('PDF Master Pro Ready! 🚀');
+    </script>
+</body>
+  </html>
+  
